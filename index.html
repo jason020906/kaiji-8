@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E-Card Duel</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="bg-noise"></div>
+    <div class="bg-character">
+      <div class="anime-face">
+        <span class="eye eye-left"></span>
+        <span class="eye eye-right"></span>
+        <span class="nose"></span>
+      </div>
+      <div class="zawa z1">ざわ</div>
+      <div class="zawa z2">ざわ</div>
+      <div class="zawa z3">ざわ</div>
+      <div class="zawa z4">ざわ</div>
+    </div>
+
+    <section id="menu" class="menu-screen glass">
+      <h1>E-CARD <span>DUEL</span></h1>
+      <p class="subtitle">Empereur · Citoyen · Esclave</p>
+      <div class="mode-grid">
+        <button class="mode-card" data-start="ai">
+          <strong>Jouer contre l'IA</strong>
+          <small>Difficulté réglable</small>
+        </button>
+        <button class="mode-card" data-start="local">
+          <strong>Mode local</strong>
+          <small>Deux joueurs sur le même écran</small>
+        </button>
+        <button class="mode-card" data-start="online">
+          <strong>Salon en ligne</strong>
+          <small>Code à donner à ton pote</small>
+        </button>
+      </div>
+
+      <div class="menu-options">
+        <label>
+          Nom Joueur 1
+          <input id="nameP1" value="Joueur 1" maxlength="18" />
+        </label>
+        <label>
+          Nom Joueur 2 / IA
+          <input id="nameP2" value="Joueur 2" maxlength="18" />
+        </label>
+        <label>
+          Difficulté IA
+          <select id="aiDifficulty">
+            <option value="easy">Facile</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Difficile</option>
+            <option value="kaiji">Psychologique</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="onlineBox" class="online-box hidden">
+        <button id="createRoomBtn" class="gold-btn">Créer un salon</button>
+        <div class="join-row">
+          <input id="roomCodeInput" placeholder="CODE" maxlength="5" />
+          <button id="joinRoomBtn" class="blue-btn">Rejoindre</button>
+        </div>
+        <p id="onlineStatus" class="online-status"></p>
+      </div>
+    </section>
+
+    <main id="game" class="game hidden">
+      <aside class="player-panel top-player" id="panelP1">
+        <div class="avatar-frame"><div class="avatar avatar-p1"></div></div>
+        <div class="player-tag red" id="p1NameTag">JOUEUR 1</div>
+        <div class="score"><span id="scoreP1">0</span><small>/ 12 VICTOIRES</small></div>
+        <div class="role-badge" id="roleP1">ROI</div>
+      </aside>
+
+      <aside class="player-panel bottom-player" id="panelP2">
+        <div class="avatar-frame"><div class="avatar avatar-p2"></div></div>
+        <div class="player-tag blue" id="p2NameTag">JOUEUR 2</div>
+        <div class="score"><span id="scoreP2">0</span><small>/ 12 VICTOIRES</small></div>
+        <div class="role-badge" id="roleP2">ESCLAVE</div>
+      </aside>
+
+      <section class="top-hud glass">
+        <div id="roundTitle">MANCHE 1</div>
+        <strong id="turnTitle">CHOIX DES CARTES</strong>
+        <span id="timer">00:25</span>
+      </section>
+
+      <section class="right-hud">
+        <div class="hud-card glass">
+          <h2>RÈGLES</h2>
+          <p>• Roi bat Citoyen</p>
+          <p>• Citoyen bat Esclave</p>
+          <p>• Esclave bat Roi</p>
+        </div>
+        <div class="hud-card glass">
+          <h2>HISTORIQUE</h2>
+          <div id="history" class="history"></div>
+        </div>
+        <div class="hud-card glass room-card hidden" id="roomInfo">
+          <h2>SALON</h2>
+          <p>Code : <strong id="roomCodeLabel">-----</strong></p>
+          <button id="copyRoomBtn" class="small-btn">Copier</button>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <div class="table-scene">
+          <div class="table-glow"></div>
+          <div class="game-table">
+            <div class="table-symbol"></div>
+            <div id="opponentHand" class="opponent-hand"></div>
+            <div id="playZone" class="play-zone">
+              <div class="slot opponent-slot" id="slotP1"></div>
+              <div class="vs-mark">VS</div>
+              <div class="slot my-slot" id="slotP2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hand-zone">
+        <div id="handLabel" class="hand-label">Choisis une carte</div>
+        <div id="myHand" class="my-hand"></div>
+      </section>
+
+      <section class="bottom-actions">
+        <button id="chatBtn" class="round-btn">💬</button>
+        <button id="soundBtn" class="round-btn">🔊</button>
+        <button id="musicBtn" class="round-btn">🎵</button>
+      </section>
+
+      <section class="main-actions">
+        <button id="restartBtn" class="action-btn red-action">REJOUER</button>
+        <button id="rulesBtn" class="action-btn gold-action">RÈGLES</button>
+        <button id="quitBtn" class="action-btn blue-action">QUITTER</button>
+      </section>
+
+      <section id="resultBanner" class="result-banner hidden"></section>
+    </main>
+
+    <aside id="musicPanel" class="music-panel glass hidden">
+      <button id="closeMusic" class="close-x">×</button>
+      <h2>MUSIQUE</h2>
+      <p>Importe une musique depuis ton PC/téléphone. Elle reste locale dans ton navigateur.</p>
+      <input id="musicFile" type="file" accept="audio/*" />
+      <div class="music-controls">
+        <button id="playMusic" class="gold-btn">Lecture</button>
+        <button id="pauseMusic" class="small-btn">Pause</button>
+      </div>
+      <label class="range-label">Volume <input id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.55" /></label>
+      <label class="toggle-line"><input id="loopMusic" type="checkbox" checked /> Boucle</label>
+      <audio id="audioPlayer"></audio>
+    </aside>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
